@@ -1,0 +1,54 @@
+[package]
+name = "po-extraction-backend"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+# Web framework & async runtime
+axum = { version = "0.8.9", features = ["multipart"] }
+tokio = { version = "1.54.1", features = ["full"] }
+tower-http = { version = "0.7.1", features = ["cors", "fs", "limit", "trace"] }
+
+# PostgreSQL (async, compile-time / runtime checked, embedded migrations)
+sqlx = { version = "0.9.1", features = [
+    "runtime-tokio",
+    "tls-rustls",
+    "postgres",
+    "uuid",
+    "chrono",
+    "rust_decimal",
+    "json",
+    "migrate",
+] }
+
+# Serialization & JSON Schema (untuk LLM structured output)
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+schemars = "1.2.3"
+
+# HTTP client (OpenAI-compatible LLM API)
+reqwest = { version = "0.13.5", default-features = false, features = ["json", "rustls"] }
+
+# Auth (JWT HS256 & PBKDF2-HMAC-SHA256 kompatibel dengan backend Python)
+jsonwebtoken = "12.0.0"
+pbkdf2 = { version = "0.13.0", features = ["simple"] }
+hmac = "0.13.0"
+sha2 = "0.11.3"
+hex = "0.4.3"
+
+# Types & utilities
+chrono = { version = "0.4.45", features = ["serde"] }
+uuid = { version = "1.29.3", features = ["v4", "serde"] }
+rust_decimal = { version = "1.43.0", features = ["serde-with-str"] }
+csv = "1.4.0"
+dotenvy = "0.15.7"
+thiserror = "2.0.21"
+
+# PDF & Image preprocessing (diselaraskan pada image 0.25 agar bebas konflik)
+pdfium-render = { version = "0.9.5", default-features = false, features = ["image_025", "pdfium_latest", "thread_safe"] }
+image = "0.25"
+imageproc = "0.27.0"
+
+# Logging
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }

@@ -1,0 +1,23 @@
+# Rust
+backend-rs/target/
+**/*.rs.bk
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Runtime Storage
+storage/
+backend-rs/storage/
+
+# Node / Next.js (jika frontend/ ditambahkan)
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

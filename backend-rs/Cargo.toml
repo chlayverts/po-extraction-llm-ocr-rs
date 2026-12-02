@@ -30,7 +30,7 @@ schemars = "1.2.3"
 reqwest = { version = "0.13.5", default-features = false, features = ["json", "rustls"] }
 
 # Auth (JWT HS256 & PBKDF2-HMAC-SHA256 kompatibel dengan backend Python)
-jsonwebtoken = "12.0.0"
+jsonwebtoken = { version = "12.0.0", features = ["rust_crypto"] }
 pbkdf2 = { version = "0.13.0", features = ["simple"] }
 hmac = "0.13.0"
 sha2 = "0.11.3"

@@ -1,5 +1,10 @@
+mod auth;
 mod config;
 mod error;
+mod extraction;
+mod models;
+mod ocr;
+mod routes;
 
 use std::net::SocketAddr;
 use std::sync::Arc;
@@ -13,6 +18,7 @@ use axum::{
 use serde_json::{json, Value};
 use sqlx::postgres::PgPoolOptions;
 use sqlx::PgPool;
+use tokio::sync::Semaphore;
 use tower_http::{
     cors::{AllowOrigin, CorsLayer},
     services::ServeDir,
@@ -28,6 +34,7 @@ pub struct AppState {
     pub db: PgPool,
     pub config: Arc<AppConfig>,
     pub http_client: reqwest::Client,
+    pub ocr_semaphore: Arc<Semaphore>,
 }
 
 #[tokio::main]
@@ -51,7 +58,6 @@ async fn main() {
         .await
         .expect("Gagal terhubung ke PostgreSQL");
 
-    // Jalankan SQL migrations otomatis saat startup
     sqlx::migrate!("./migrations")
         .run(&db)
         .await
@@ -83,10 +89,12 @@ async fn main() {
         db,
         config: config.clone(),
         http_client,
+        ocr_semaphore: Arc::new(Semaphore::new(4)),
     };
 
     let app = Router::new()
         .route("/health", get(health_check))
+        .merge(routes::api_router())
         .nest_service("/storage", ServeDir::new(&config.storage_dir))
         // Batas upload 16 MB (sedikit di atas batas validasi 15 MB)
         .layer(DefaultBodyLimit::max(16 * 1024 * 1024))

@@ -6,11 +6,11 @@ FROM rust:1-bookworm AS builder
 WORKDIR /app
 
 # Copy manifest terlebih dahulu untuk cache layer dependensi
-COPY Cargo.toml ./
+COPY Cargo.toml Cargo.lock ./
 # Buat dummy main.rs agar cargo bisa mengunduh & meng-compile crates
 RUN mkdir -p src migrations \
     && echo "fn main() {}" > src/main.rs \
-    && cargo build --release \
+    && cargo build --release --locked \
     && rm -rf src
 
 # Copy source code & SQL migrations sebenarnya
@@ -18,7 +18,7 @@ COPY src ./src
 COPY migrations ./migrations
 
 # Touch main.rs agar binary di-rebuild menggunakan cache crates yang sudah ada
-RUN touch src/main.rs && cargo build --release
+RUN touch src/main.rs && cargo build --release --locked
 
 # ==============================================================================
 # Stage 2: Runtime (Slim Debian + Tesseract ind/eng + libpdfium)

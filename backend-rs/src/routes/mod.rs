@@ -5,7 +5,7 @@ pub mod purchase_orders;
 pub mod vendors;
 
 use axum::{
-    routing::{get, post},
+    routing::{get, patch, post},
     Router,
 };
 

@@ -4,7 +4,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-po_extraction}
     ports:
       - "5432:5432"
@@ -28,8 +28,8 @@ services:
       - "8000:8000"
     environment:
       PORT: 8000
-      DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-po_extraction}
-      JWT_SECRET: ${JWT_SECRET:-change-this-secret}
+      DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-po_extraction}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       STORAGE_DIR: /app/storage
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
       LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}

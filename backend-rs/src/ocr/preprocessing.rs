@@ -47,7 +47,7 @@ pub fn preprocess_image(img: &DynamicImage, opts: &PreprocessOptions) -> GrayIma
 
     if opts.threshold {
         // block_radius 15 -> neighborhood 31x31 (setara block_size=31 di OpenCV)
-        gray = adaptive_threshold(&gray, 15);
+        gray = adaptive_threshold(&gray, 15, 0);
     }
 
     gray

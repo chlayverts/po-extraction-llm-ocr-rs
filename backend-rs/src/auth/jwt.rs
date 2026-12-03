@@ -40,23 +40,20 @@ pub fn create_access_token(
         exp,
     };
 
-    encode(
-        &Header::new(Algorithm::HS256),
-        &claims,
-        &EncodingKey::from_secret(secret.as_bytes()),
-    )
-    .map_err(|e| AppError::Internal(format!("Gagal membuat token JWT: {e}")))
+    let key = EncodingKey::from_secret(secret.as_bytes())
+        .map_err(|e| AppError::Internal(format!("Gagal membuat kunci JWT: {e}")))?;
+
+    encode(&Header::new(Algorithm::HS256), &claims, &key)
+        .map_err(|e| AppError::Internal(format!("Gagal membuat token JWT: {e}")))
 }
 
 pub fn verify_access_token(token: &str, secret: &str) -> Result<AuthUser, AppError> {
     let mut validation = Validation::new(Algorithm::HS256);
     validation.validate_exp = true;
 
-    let token_data = decode::<Claims>(
-        token,
-        &DecodingKey::from_secret(secret.as_bytes()),
-        &validation,
-    )
+    let key = DecodingKey::from_secret(secret.as_bytes())
+        .map_err(|_| AppError::Unauthorized("Kunci token tidak valid".to_string()))?;
+    let token_data = decode::<Claims>(token, &key, &validation)
     .map_err(|_| AppError::Unauthorized("Token tidak valid atau sudah kedaluwarsa".to_string()))?;
 
     let user_id = Uuid::parse_str(&token_data.claims.sub)
